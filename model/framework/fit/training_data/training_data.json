@@ -1,0 +1,90 @@
+{
+  "eos_id": "eos88ir",
+  "slug": "chemical-dice-embeddings",
+  "task": "Representation",
+  "subtask": "Featurization",
+  "status": "pointers_only",
+  "caveat": "IBM never published its cleaned list of 91 million PubChem molecules, so the link is to PubChem as a whole. For ChEMBL 35 the molecules are public, but the CDI-Basic embeddings used as training targets are not.",
+  "licence_note": "The ChEMBL 35 list is a Zenodo deposit under CC BY 4.0, but its structures come from ChEMBL, which is CC BY-SA 3.0. IBM's SMI-SSED weights are Apache-2.0; PubChem gives no single licence for the structures that depositors send.",
+  "label_origin": "none",
+  "negatives": "none",
+  "training_subset": "none",
+  "data_match": "none",
+  "libraries": [
+    {
+      "name": "chembl-35-distillation-set",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "ChEMBL 35 training SMILES of the Chemical Dice Integrator; Zenodo 17582661 (2025-11-11), file Chembl_35_training_smiles.csv inside CDI_training_scripts.zip",
+      "n_compounds": 2231870,
+      "label_type": "continuous",
+      "label_rule": "8,192 values per molecule: its CDI-Basic embedding, made by the authors' teacher model from six views of the molecule (Mordred, GROVER, ImageMol, ChemBERTa, MOPAC and Signaturizer)",
+      "label_origin": "predicted",
+      "reason_code": "public_dataset",
+      "reason": "Public file of 172 MB (in a 37 MB zip) on Zenodo, so it is linked. It has the molecules only: the target embeddings (AER_8192_embeddings.h5) were not found in any public deposit of the authors.",
+      "dataset_url": "https://zenodo.org/records/17582661/files/CDI_training_scripts.zip",
+      "data_license": "CC-BY-4.0",
+      "data_license_source": "https://zenodo.org/records/17582661",
+      "data_license_basis": "deposit-metadata",
+      "evidence": "Rows counted in the CSV (2,231,870; columns id and Canonical_SMILES); Kumar, Solanki et al. 2026, doi:10.1038/s41467-026-77700-z, Methods and Data availability; CDI_Generelised_training.py in the same zip (random 90:10 split, seed 42); authors' training log in CDI_model.zip (125,543 batches of 16 per epoch, which is 90% of the list); the 322 shipped tensors have the same checksums as those of finetuned_model.pth in huggingface.co/the-ahuja-lab/ChemicalDice",
+      "confidence": "high",
+      "note": "2,008,683 molecules were used for training and 223,187 for validation. The six input views of the teacher are public (huggingface.co/datasets/SuvenduK/ChemicalDice, 192 GB); the teacher's weights were not found. The 10% ChEMBL subset in the paper is only for its ablations."
+    },
+    {
+      "name": "pubchem-91m",
+      "status": "pointer",
+      "dataset_role": "self-supervised-pretraining",
+      "dataset": "PubChem, about 91 million canonical SMILES cleaned by IBM for SMI-SSED (checkpoint smi_ssed_130.pt); PubChem release not stated",
+      "n_compounds": 91000000,
+      "reason_code": "not_released",
+      "reason": "IBM did not publish the cleaned list. The link is to the PubChem downloads page; PubChem is updated often.",
+      "dataset_url": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads",
+      "data_license": "NOASSERTION",
+      "data_license_source": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "data_license_basis": "database-terms",
+      "evidence": "README of models/smi_ssed in github.com/IBM/materials (91 million SMILES curated from PubChem, at most 202 tokens); CDI_Generelised_training.py loads smi_ssed_130.pt; the 5 tensors of the unused language head in the shipped file are those of smi_ssed_130.pt",
+      "confidence": "high",
+      "note": "Masked language modelling for the encoder, then SMILES reconstruction. IBM describes two splits: 95% for the encoder with 5% for the decoder, and 100% for both together. The scripts in IBM's repository only read a ready-made file (pubchem_rd-canonical_smiles.smi); they do not clean PubChem."
+    }
+  ],
+  "approvals": [
+    {
+      "gate": "data",
+      "decision": "pointers only",
+      "by": "GemmaTuron",
+      "date": "2026-12-03",
+      "note": "ChEMBL 35 distillation SMILES (Zenodo) and SMI-SSED PubChem 91M; approved in batch review"
+    },
+    {
+      "gate": "mapping",
+      "decision": "ok",
+      "by": "GemmaTuron",
+      "date": "2026-12-03",
+      "note": "supervised-pretraining + self-supervised-pretraining; approved in batch review"
+    },
+    {
+      "gate": "licence",
+      "decision": "CC-BY-4.0 (note ChEMBL) and NOASSERTION",
+      "by": "GemmaTuron",
+      "date": "2026-12-03",
+      "note": "approved in batch review"
+    },
+    {
+      "gate": "bucket",
+      "decision": "public",
+      "by": "GemmaTuron",
+      "date": "2026-12-03"
+    },
+    {
+      "gate": "upload",
+      "decision": "upload and push",
+      "by": "GemmaTuron",
+      "date": "2026-12-03"
+    }
+  ],
+  "migration": {
+    "from": "December 2026 collection record (README, provenance.csv and an older training_data.json)",
+    "collected": "December 2026",
+    "converted": "2026-12-24"
+  }
+}
